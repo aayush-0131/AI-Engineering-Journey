@@ -42,6 +42,3 @@ Employee.fullname(emp_1)
 ## Now suppose we need to do some action like display the full name of the employee so one way to do this manually is as following :-
 
 # print("{} {}".format(emp_1.first, emp_1.last))        ## Since we are calling the function so we do not put '='
-
-
-Employee.fullname(emp_1)
