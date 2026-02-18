@@ -1,0 +1,76 @@
+class LLMResponse:
+
+    def __init__(
+        self,
+        model_name,
+        prompt,
+        response_text,
+        input_tokens,
+        output_tokens,
+        latency_ms,
+        cost_per_token,
+    ):
+        self.model_name = model_name
+        self.prompt = prompt
+        self.response_text = response_text
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
+        self.latency_ms = latency_ms
+        self.cost_per_token = cost_per_token
+
+    def total_tokens(self):
+        return self.input_tokens + self.output_tokens
+
+    def total_cost(self):
+        return self.total_tokens() * self.cost_per_token
+
+    def words_per_second(self):
+        text = self.response_text or ""
+        total_words = len(text.split())
+        latency = float(self.latency_ms) / 1000.0
+        if latency <= 0:
+            return float("inf")
+
+        return total_words / latency
+
+    def summary(self):
+        return f"Model: {self.model_name} | Tokens: {self.total_tokens()} | Cost: ${self.total_cost()} | Speed: {self.words_per_second()} w/s"
+
+    def __is_cheaper_than__(self, other):
+        if self.total_cost() < other.total_cost():
+            return f"{self.model_name} response is cheaper than {other.model_name} response."
+        elif self.total_cost() > other.total_cost():
+            return f"{other.model_name} response is cheaper than {self.model_name} response"
+        else:
+            return "Both models have the same cost."
+
+    def __str__(self):
+        return self.summary()
+
+
+response_ChatGPT = LLMResponse(
+    model_name="gpt-04-mini",
+    prompt="What is RAG?",
+    response_text="RAG stands for Retrieval Augmented Generation. It is a technique...",
+    input_tokens=15,
+    output_tokens=335,
+    latency_ms=1200.5,
+    cost_per_token=0.00001,
+)
+
+response_Gemini = LLMResponse(
+    model_name="gemini",
+    prompt="What is RAG?",
+    response_text="Retrieval Augmented Generation or RAG is a method that...",
+    input_tokens=12,
+    output_tokens=280,
+    latency_ms=800.3,
+    cost_per_token=0.000005,
+)
+
+
+print(response_ChatGPT)
+print(response_Gemini)
+print(response_ChatGPT.summary())
+print(response_Gemini.summary())
+print(response_ChatGPT.__is_cheaper_than__(response_Gemini))
