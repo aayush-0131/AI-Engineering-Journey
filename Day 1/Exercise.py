@@ -1,5 +1,8 @@
 class LLMResponse:
 
+    total_calls = 0
+    total_spend = 0
+
     def __init__(
         self,
         model_name,
@@ -18,7 +21,12 @@ class LLMResponse:
         self.latency_ms = latency_ms
         self.cost_per_token = cost_per_token
 
-    def total_tokens(self):
+        LLMResponse.total_calls += 1
+        LLMResponse.total_spend += self.total_cost()
+
+    def total_tokens(
+        self,
+    ):  # This def is called a method which is used to perform some action on the attributes of the class. This method will return the total number of tokens used in the response.
         return self.input_tokens + self.output_tokens
 
     def total_cost(self):
@@ -34,9 +42,9 @@ class LLMResponse:
         return total_words / latency
 
     def summary(self):
-        return f"Model: {self.model_name} | Tokens: {self.total_tokens()} | Cost: ${self.total_cost()} | Speed: {self.words_per_second()} w/s"
+        return f"Model: {self.model_name} | Tokens: {self.total_tokens()} | Cost: ${self.total_cost():.6} | Speed: {self.words_per_second()} w/s"
 
-    def __is_cheaper_than__(self, other):
+    def is_cheaper_than(self, other):
         if self.total_cost() < other.total_cost():
             return f"{self.model_name} response is cheaper than {other.model_name} response."
         elif self.total_cost() > other.total_cost():
@@ -73,4 +81,6 @@ print(response_ChatGPT)
 print(response_Gemini)
 print(response_ChatGPT.summary())
 print(response_Gemini.summary())
-print(response_ChatGPT.__is_cheaper_than__(response_Gemini))
+print(response_ChatGPT.is_cheaper_than(response_Gemini))
+print(LLMResponse.total_calls)
+print(f"Total spend across all API calls: ${LLMResponse.total_spend:.6}")
