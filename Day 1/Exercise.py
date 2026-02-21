@@ -1,3 +1,6 @@
+import math
+
+
 class LLMResponse:
 
     total_calls = 0
@@ -55,32 +58,67 @@ class LLMResponse:
     def __str__(self):
         return self.summary()
 
+    @classmethod
+    def from_dict(cls, data):
+        model = data["model"]
+        prompt = data["prompt"]
+        response = data["response"]
+        in_tokens = data["in_tokens"]
+        out_tokens = data["out_tokens"]
+        latency = data["latency"]
+        cost_per_token = data["cost_per_token"]
+        return cls(model, prompt, response, in_tokens, out_tokens, latency, cost_per_token)
 
-response_ChatGPT = LLMResponse(
-    model_name="gpt-04-mini",
-    prompt="What is RAG?",
-    response_text="RAG stands for Retrieval Augmented Generation. It is a technique...",
-    input_tokens=15,
-    output_tokens=335,
-    latency_ms=1200.5,
-    cost_per_token=0.00001,
-)
-
-response_Gemini = LLMResponse(
-    model_name="gemini",
-    prompt="What is RAG?",
-    response_text="Retrieval Augmented Generation or RAG is a method that...",
-    input_tokens=12,
-    output_tokens=280,
-    latency_ms=800.3,
-    cost_per_token=0.000005,
-)
+    @staticmethod
+    def estimate_tokens(text):
+        return math.ceil(len(text) / 4)
 
 
-print(response_ChatGPT)
-print(response_Gemini)
-print(response_ChatGPT.summary())
-print(response_Gemini.summary())
-print(response_ChatGPT.is_cheaper_than(response_Gemini))
-print(LLMResponse.total_calls)
-print(f"Total spend across all API calls: ${LLMResponse.total_spend:.6}")
+print(LLMResponse.estimate_tokens("Hello World"))
+print(LLMResponse.estimate_tokens("What is Retrieval Augumented Generation?"))
+
+
+api_data = {
+    "model": "gpt-4o",
+    "prompt": "What is AI?",
+    "response": "AI is artificial intelligence...",
+    "in_tokens": 10,
+    "out_tokens": 50,
+    "latency": 650.0,
+    "cost_per_token": 0.00001,
+}
+r = LLMResponse.from_dict(api_data)
+print(r)
+print(r.model_name)
+print(r.total_tokens())
+print(r.total_cost())
+
+
+# response_ChatGPT = LLMResponse(
+#     model_name="gpt-04-mini",
+#     prompt="What is RAG?",
+#     response_text="RAG stands for Retrieval Augmented Generation. It is a technique...",
+#     input_tokens=15,
+#     output_tokens=335,
+#     latency_ms=1200.5,
+#     cost_per_token=0.00001,
+# )
+
+# response_Gemini = LLMResponse(
+#     model_name="gemini",
+#     prompt="What is RAG?",
+#     response_text="Retrieval Augmented Generation or RAG is a method that...",
+#     input_tokens=12,
+#     output_tokens=280,
+#     latency_ms=800.3,
+#     cost_per_token=0.000005,
+# )
+
+
+# print(response_ChatGPT)
+# print(response_Gemini)
+# print(response_ChatGPT.summary())
+# print(response_Gemini.summary())
+# print(response_ChatGPT.is_cheaper_than(response_Gemini))
+# print(LLMResponse.total_calls)
+# print(f"Total spend across all API calls: ${LLMResponse.total_spend:.6}")
