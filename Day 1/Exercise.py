@@ -73,9 +73,99 @@ class LLMResponse:
     def estimate_tokens(text):
         return math.ceil(len(text) / 4)
 
+class ChatResponse(LLMResponse):
 
-print(LLMResponse.estimate_tokens("Hello World"))
-print(LLMResponse.estimate_tokens("What is Retrieval Augumented Generation?"))
+    def __init__(self,model_name,prompt,response_text,input_tokens,output_tokens,latency_ms,cost_per_token,conversation_id,turn_number,):
+        super().__init__(model_name,prompt,response_text,input_tokens,output_tokens,latency_ms,cost_per_token)
+        self.conversation_id=conversation_id
+        self.turn_number=turn_number
+
+    def is_first_turn(self):
+        if self.turn_number == 1:
+            return True
+        else:
+            return False
+
+    def summary(self):
+        return f"{super().summary()}| Turn : {self.turn_number}"
+
+
+
+
+class RAGResponse(LLMResponse):
+
+    def __init__(self,model_name,prompt,response_text,input_tokens,output_tokens,latency_ms,cost_per_token,num_chunks_retreived,source_documents):
+        super().__init__(model_name,prompt,response_text,input_tokens,output_tokens,latency_ms,cost_per_token)
+        self.num_chunks_retreived = num_chunks_retreived
+        self.source_documents = source_documents
+
+    def add_source(self,source):
+        if source not in self.source_documents:
+            self.source_documents.append(source)
+
+    def remove_source(self,source):
+        if source in self.source_documents:
+            self.source_documents.remove(source)
+
+    def show_sources(self):
+        for i,source in enumerate(self.source_documents):
+            print(f"source {i+1} : {source}")
+
+
+
+    def summary(self):
+        return f"{super().summary()} | Sources:{self.num_chunks_retreived}"
+
+
+
+
+
+
+
+chat = ChatResponse(
+    model_name="gpt-4o",
+    prompt="What is Python?",
+    response_text="Python is a programming language...",
+    input_tokens=10,
+    output_tokens=50,
+    latency_ms=400.0,
+    cost_per_token=0.00001,
+    conversation_id="conv_123",
+    turn_number=1
+)
+
+print(chat)
+print(chat.is_first_turn())
+print(chat.total_cost())
+
+rag = RAGResponse(
+    model_name="gpt-4o",
+    prompt="What was Tesla's revenue?",
+    response_text="Tesla's Q3 revenue was...",
+    input_tokens=20,
+    output_tokens=100,
+    latency_ms=900.0,
+    cost_per_token=0.00001,
+    num_chunks_retreived=3,
+    source_documents=[
+        "annual_report.pdf",
+        "balance_sheet.pdf",
+        "earnings_call.pdf"
+    ]
+)
+
+print(rag)
+rag.show_sources()
+
+print(rag.total_cost())
+
+print("---")
+
+print(f"Total API calls: {LLMResponse.total_calls}")
+print(f"Total spend: ${LLMResponse.total_spend:.6f}")
+
+# print(LLMResponse.estimate_tokens("Hello World"))
+# print(LLMResponse.estimate_tokens("What is Retrieval Augumented Generation?"))
 
 
 api_data = {
@@ -94,25 +184,25 @@ print(r.total_tokens())
 print(r.total_cost())
 
 
-# response_ChatGPT = LLMResponse(
-#     model_name="gpt-04-mini",
-#     prompt="What is RAG?",
-#     response_text="RAG stands for Retrieval Augmented Generation. It is a technique...",
-#     input_tokens=15,
-#     output_tokens=335,
-#     latency_ms=1200.5,
-#     cost_per_token=0.00001,
-# )
+response_ChatGPT = LLMResponse(
+    model_name="gpt-04-mini",
+    prompt="What is RAG?",
+    response_text="RAG stands for Retrieval Augmented Generation. It is a technique...",
+    input_tokens=15,
+    output_tokens=335,
+    latency_ms=1200.5,
+    cost_per_token=0.00001,
+ )
 
-# response_Gemini = LLMResponse(
-#     model_name="gemini",
-#     prompt="What is RAG?",
-#     response_text="Retrieval Augmented Generation or RAG is a method that...",
-#     input_tokens=12,
-#     output_tokens=280,
-#     latency_ms=800.3,
-#     cost_per_token=0.000005,
-# )
+response_Gemini = LLMResponse(
+    model_name="gemini",
+    prompt="What is RAG?",
+    response_text="Retrieval Augmented Generation or RAG is a method that...",
+    input_tokens=12,
+    output_tokens=280,
+    latency_ms=800.3,
+    cost_per_token=0.000005,
+)
 
 
 # print(response_ChatGPT)
