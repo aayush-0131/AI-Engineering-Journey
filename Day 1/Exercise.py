@@ -6,16 +6,7 @@ class LLMResponse:
     total_calls = 0
     total_spend = 0
 
-    def __init__(
-        self,
-        model_name,
-        prompt,
-        response_text,
-        input_tokens,
-        output_tokens,
-        latency_ms,
-        cost_per_token,
-    ):
+    def __init__(self,model_name,prompt,response_text,input_tokens,output_tokens,latency_ms,cost_per_token,):
         self.model_name = model_name
         self.prompt = prompt
         self.response_text = response_text
@@ -55,8 +46,29 @@ class LLMResponse:
         else:
             return "Both models have the same cost."
 
+    def __repr__(self):
+        return "LLMResponse('{}','{}','{}','{}','{}','{}','{}')".format(self.model_name,self.prompt,self.response_text,self.input_tokens,self.output_tokens,self.latency_ms,self.cost_per_token)
+
     def __str__(self):
         return self.summary()
+
+    def __len__(self):
+        return len(self.total_tokens())
+
+    def __add__(self,other):
+        return {"total_tokens": self.total_tokens + other.total_tokens , "total_cost": self.total_cost + other.total_cost, "models": [self.model_name,other.model_name]}
+
+    def __eq__(self, other):
+        if self.total_cost() == other.total_cost() :
+            return True
+        else:
+            return False
+
+    def __lt__(self,other):
+        if self.total_cost() < other.total_cost():
+            return True
+        else:
+            return False
 
     @classmethod
     def from_dict(cls, data):
@@ -164,8 +176,8 @@ print("---")
 print(f"Total API calls: {LLMResponse.total_calls}")
 print(f"Total spend: ${LLMResponse.total_spend:.6f}")
 
-# print(LLMResponse.estimate_tokens("Hello World"))
-# print(LLMResponse.estimate_tokens("What is Retrieval Augumented Generation?"))
+print(LLMResponse.estimate_tokens("Hello World"))
+print(LLMResponse.estimate_tokens("What is Retrieval Augumented Generation?"))
 
 
 api_data = {
@@ -205,10 +217,52 @@ response_Gemini = LLMResponse(
 )
 
 
-# print(response_ChatGPT)
-# print(response_Gemini)
-# print(response_ChatGPT.summary())
-# print(response_Gemini.summary())
-# print(response_ChatGPT.is_cheaper_than(response_Gemini))
-# print(LLMResponse.total_calls)
-# print(f"Total spend across all API calls: ${LLMResponse.total_spend:.6}")
+print(response_ChatGPT)
+print(response_Gemini)
+print(response_ChatGPT.summary())
+print(response_Gemini.summary())
+print(response_ChatGPT.is_cheaper_than(response_Gemini))
+print(LLMResponse.total_calls)
+print(f"Total spend across all API calls: ${LLMResponse.total_spend:.6}")
+
+
+# ──────────────────────────────────
+# TESTING DUNDER METHODS
+# ──────────────────────────────────
+
+print("=== TESTING __repr__ ===")
+print(repr(response_ChatGPT))
+# Should print something like: LLMResponse('gpt-04-mini', 'What is RAG?', ...)
+
+print()
+
+print("=== TESTING __len__ ===")
+print(len(response_ChatGPT))    # Should print: 350
+print(len(response_Gemini))     # Should print: 292
+
+print()
+
+print("=== TESTING __add__ ===")
+combined = response_ChatGPT + response_Gemini
+print(combined)
+# Should print a dictionary with total_tokens, total_cost, models
+
+print()
+
+print("=== TESTING __eq__ ===")
+print(response_ChatGPT == response_Gemini)   # Should print: False (different costs)
+print(response_ChatGPT == response_ChatGPT)  # Should print: True (same object, same cost)
+
+print()
+
+print("=== TESTING __lt__ ===")
+print(response_Gemini < response_ChatGPT)    # Should print: True (gemini is cheaper)
+print(response_ChatGPT < response_Gemini)    # Should print: False
+
+print()
+
+print("=== TESTING sorted() — THE MAGIC ===")
+responses = [response_ChatGPT, response_Gemini]
+cheapest = sorted(responses)
+print(f"Cheapest model: {cheapest[0].model_name}")
+# Should print: Cheapest model: gemini
