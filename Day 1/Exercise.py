@@ -53,10 +53,10 @@ class LLMResponse:
         return self.summary()
 
     def __len__(self):
-        return len(self.total_tokens())
+        return (self.total_tokens())
 
     def __add__(self,other):
-        return {"total_tokens": self.total_tokens + other.total_tokens , "total_cost": self.total_cost + other.total_cost, "models": [self.model_name,other.model_name]}
+        return {"total_tokens": self.total_tokens() + other.total_tokens() , "total_cost": self.total_cost() + other.total_cost(), "models": [self.model_name,other.model_name]}
 
     def __eq__(self, other):
         if self.total_cost() == other.total_cost() :
